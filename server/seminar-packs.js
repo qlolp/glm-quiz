@@ -30,7 +30,10 @@ function allKahootQuestions() {
 }
 
 function kahootRowsFromPack(pack) {
-    return (pack.kahoot || []).map((q) => ({
+    // Live pack games score against the private answer file. The public pack
+    // keeps questions and options, and does not store the correct index.
+    const questions = applyAnswers(pack.kahoot || [], 'seminar-packs.answers.json');
+    return questions.map((q) => ({
         id: q.id,
         question: q.question,
         option_a: q.options[0],
