@@ -8,11 +8,11 @@
 
 | Роль | URL | Деплой |
 |------|-----|--------|
-| Production |  | `./deploy-old.sh` (SSH-порт 443) |
+| Production | `http://$VPS_HOST` | `./deploy-old.sh` (SSH-порт 443) |
 
-Единственная production-цель этой ветки — **`SERVER_HOST`**. Скрипт `deploy-old.sh` заблокирован на этот адрес и является канонической точкой входа для деплоя; внутри он вызывает `deploy.sh`.
+Адрес сервера, SSH-пользователь и каталог приложения задаются переменными `VPS_HOST`, `VPS_USER` и `REMOTE_DIR`. Скрипт `deploy-old.sh` вызывает `deploy.sh` и не хранит эти значения в репозитории.
 
-> Только HTTP. Пока нет TLS, используйте ``, не `https://`.
+> Пока нет TLS, открывайте сайт по HTTP.
 
 ## Возможности
 
@@ -76,13 +76,13 @@
 ### Production (VPS)
 
 ```bash
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST"
 cd $REMOTE_DIR
 systemctl status glm-quiz
 systemctl restart glm-quiz
 ```
 
-Сайт:  · Статус: /status.html
+Сайт: `http://$VPS_HOST` · Статус: `http://$VPS_HOST/status.html`
 
 ### Локальная разработка (legacy UI)
 
@@ -115,10 +115,10 @@ npm run dev:v2          # http://localhost:5173/v2/  (сервер должен 
 
 ```bash
 cd glm-quiz-local
-./deploy-old.sh         # production (SERVER_HOST, SSH порт 443)
+VPS_HOST=... VPS_USER=... REMOTE_DIR=... ./deploy-old.sh
 ```
 
-`deploy-old.sh` заблокирован на `SERVER_HOST` и вызывает `deploy.sh`, который: собирает staging (включая `public/v2`), удаляет нативные `node_modules`, сохраняет БД на VPS, вырезает правильные ответы из fallback `questions.json`, делает бэкап на VPS, загружает архив, распаковывает, ставит cron бэкапа БД и перезапускает `glm-quiz`, затем прогоняет API smoke-тест.
+`deploy-old.sh` вызывает `deploy.sh`, который: требует локальные `questions.answers.json` и `seminar-packs.answers.json`, собирает staging (включая `public/v2`), удаляет нативные `node_modules`, сохраняет БД на VPS, оставляет публичный `questions.json` без ключа ответов, делает бэкап на VPS, загружает архив, распаковывает, ставит cron бэкапа БД и перезапускает `glm-quiz`, затем прогоняет API smoke-тест. Файлы с ответами в git не входят.
 
 ## Авторизация
 
@@ -211,7 +211,7 @@ WebSocket-сообщения (Kahoot/Pulse/Q&A) — на том же порту 
 
 ```bash
 # API end-to-end (нужен DEMO_MASTER_CODE из .env)
-BASE_URL= ADMIN_PASSWORD=your-admin-password DEMO_MASTER_CODE=... node tests/api-e2e.test.cjs
+BASE_URL=http://127.0.0.1:3000 ADMIN_PASSWORD=your-admin-password DEMO_MASTER_CODE=... node tests/api-e2e.test.cjs
 
 # WebSocket-режимы
 node tests/kahoot-scoring-ws.test.cjs
@@ -256,6 +256,7 @@ glm-quiz-local/
 ├── tests/                   # api-e2e, ws-тесты, load, smoke, v2/
 ├── scripts/backup-db.sh     # Бэкап SQLite (cron на VPS)
 ├── questions.json  roles.json  version.json
+├── questions.answers.json  seminar-packs.answers.json  # только на сервере, не в git
 ├── deploy.sh  deploy-old.sh  vite.config.js
 └── *.md                     # Документация
 ```

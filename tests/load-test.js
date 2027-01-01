@@ -1,6 +1,6 @@
 /**
  * GLM Quiz — Simple load test
- * Usage: BASE_URL= node tests/load-test.js [concurrency] [durationSeconds]
+ * Usage: BASE_URL=http://localhost:3000 node tests/load-test.js [concurrency] [durationSeconds]
  */
 
 const http = require('http');

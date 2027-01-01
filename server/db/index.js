@@ -2,6 +2,7 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 const { databasePath } = require('../config');
+const { applyAnswers } = require('../answer-key');
 
 // Initialize SQLite Database
 const db = new Database(databasePath, { verbose: () => {} });
@@ -462,10 +463,13 @@ function loadDefaultQuestions() {
     const questionsPath = path.join(__dirname, '../../questions.json');
 
     if (fs.existsSync(questionsPath)) {
-        const questions = JSON.parse(fs.readFileSync(questionsPath, 'utf8'));
+        const questions = applyAnswers(
+            JSON.parse(fs.readFileSync(questionsPath, 'utf8')),
+            'questions.answers.json'
+        );
 
         // Upsert by id so live wording/options change on deploy without wiping user results.
-        // Root questions.json must keep correct answers (public/questions.json is the stripped fallback).
+        // Public questions.json has no answer key. Correct answers come from questions.answers.json.
         const upsertQuestion = db.prepare(`
             INSERT INTO default_questions (
                 id, question_text, option_a, option_b, option_c, option_d, correct_answer,
@@ -524,8 +528,7 @@ function loadSeminarPackQuestions() {
     try {
         kahootQuestions = require('../seminar-packs').allKahootQuestions();
     } catch (error) {
-        console.error('Failed to load seminar packs:', error.message);
-        return;
+        throw new Error(`Failed to load seminar packs: ${error.message}`);
     }
     if (!kahootQuestions.length) return;
 

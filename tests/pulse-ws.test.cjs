@@ -3,7 +3,7 @@
  * Covers: host reconnect to the same code, player cleanup on disconnect,
  * no double votes after re-join, joining while results are shown.
  *
- * Usage: BASE_URL= node tests/pulse-ws.test.cjs
+ * Usage: BASE_URL=http://localhost:3000 node tests/pulse-ws.test.cjs
  * Requires Node 18+ (global WebSocket).
  */
 

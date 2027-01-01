@@ -1,6 +1,6 @@
 /**
  * GLM Quiz — moderated Live Q&A WebSocket test
- * Usage: BASE_URL= node tests/qa-ws.test.cjs
+ * Usage: BASE_URL=http://localhost:3000 node tests/qa-ws.test.cjs
  */
 const BASE_URL=process.env.BASE_URL||'http://localhost:3000',WS_URL=BASE_URL.replace(/^http/,'ws'),TIMEOUT=8000;
 let passed=0,failed=0;

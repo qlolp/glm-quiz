@@ -1,6 +1,6 @@
 /**
  * GLM Quiz — API end-to-end test
- * Usage: BASE_URL= ADMIN_PASSWORD=$ADMIN_PASSWORD node tests/api-e2e.test.cjs
+ * Usage: BASE_URL=http://localhost:3000 ADMIN_PASSWORD=$ADMIN_PASSWORD node tests/api-e2e.test.cjs
  */
 
 const http = require('http');
@@ -429,7 +429,7 @@ async function runTests() {
 
     const speakerPublic = await request('/guide/speaker');
     assert(speakerPublic.status === 200 && typeof speakerPublic.body === 'string' && speakerPublic.body.includes('Пароль администратора'), 'Speaker guide requires login');
-    assert(typeof speakerPublic.body === 'string' && !speakerPublic.body.includes('${ADMIN_PASSWORD}'), 'Speaker guide does not leak admin password');
+    assert(typeof speakerPublic.body === 'string' && !speakerPublic.body.includes(ADMIN_PASSWORD), 'Speaker guide does not leak admin password');
 
     const speakerAuthed = await request('/guide/speaker', 'GET', null, adminToken);
     assert(speakerAuthed.status === 200 && typeof speakerAuthed.body === 'string' && speakerAuthed.body.includes('Чеклист'), 'Speaker guide with admin token');

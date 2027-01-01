@@ -2,13 +2,18 @@
 # GLM Quiz — deploy to VPS with backup and smoke check
 set -euo pipefail
 
-VPS_HOST="${VPS_HOST:-SERVER_HOST}"
+: "${VPS_HOST:?Set VPS_HOST to the deploy server address}"
+: "${VPS_USER:?Set VPS_USER to the deploy SSH user}"
+: "${REMOTE_DIR:?Set REMOTE_DIR to the application directory on the server}"
 VPS_PORT="${VPS_PORT:-443}"
-VPS_USER="${VPS_USER:-root}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519}"
-REMOTE_DIR="${REMOTE_DIR:-$REMOTE_DIR}"
 LOCAL_DIR="$(cd "$(dirname "$0")" && pwd)"
 STAGING="/tmp/glm-quiz-staging-$$"
+
+if [[ ! -f "$LOCAL_DIR/questions.answers.json" || ! -f "$LOCAL_DIR/seminar-packs.answers.json" ]]; then
+    echo "Private answer files are missing. Keep questions.answers.json and seminar-packs.answers.json outside git." >&2
+    exit 1
+fi
 
 echo "📦 Preparing deploy staging..."
 rm -rf "$STAGING"
@@ -21,11 +26,12 @@ rm -rf "$STAGING/server/node_modules"
 rm -f "$STAGING/server/"*.db "$STAGING/server/"*.db-* "$STAGING/server/"*.sqlite "$STAGING/server/"*.sqlite-*
 cp "$LOCAL_DIR/server/server.js" "$STAGING/server/server.js"
 cp "$LOCAL_DIR/questions.json" "$LOCAL_DIR/roles.json" "$LOCAL_DIR/version.json" "$LOCAL_DIR/seminar-packs.json" "$STAGING/"
+cp "$LOCAL_DIR/questions.answers.json" "$LOCAL_DIR/seminar-packs.answers.json" "$STAGING/"
 cp "$LOCAL_DIR"/{USER_GUIDE,SPEAKER_GUIDE,README,CONTINUE,ROADMAP,SEMINAR,CHECKPOINT,SESSION_REPORT}.md "$STAGING/" 2>/dev/null || true
 cp "$LOCAL_DIR/deploy.sh" "$STAGING/"
 
-# Keep root questions.json intact for SQLite upsert (correct answers stay on the server).
-# Strip only the public HTTP fallback so /questions.json cannot leak the key.
+# Public HTTP fallback stays free of the answer key. The private answer files
+# are uploaded beside the server copy and are not served as static files.
 node -e "
 const fs=require('fs');
 const p='$STAGING/public/questions.json';

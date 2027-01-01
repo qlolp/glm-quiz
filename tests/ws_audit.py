@@ -19,6 +19,7 @@ Usage:
 
 import asyncio
 import json
+import os
 import sys
 import time
 import argparse
@@ -243,7 +244,7 @@ async def smoke_test():
     question_id = nq.get("question", {}).get("id")
     if question_id is not None:
         try:
-            con = sqlite3.connect("$REMOTE_DIR/server/quiz.db")
+            con = sqlite3.connect(os.environ.get("QUIZ_DB", "server/quiz.db"))
             cur = con.execute("SELECT correct_answer FROM default_questions WHERE id = ?", (question_id,))
             row = cur.fetchone()
             con.close()

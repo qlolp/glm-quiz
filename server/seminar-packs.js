@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { applyAnswers } = require('./answer-key');
 
 const SEMINAR_PACK_CATEGORIES = ['nutrition', 'ai_care'];
 const PACKS_PATH = path.join(__dirname, '../seminar-packs.json');
@@ -22,13 +23,17 @@ function getPack(packId) {
 }
 
 function allKahootQuestions() {
-    return loadSeminarPacks().flatMap((pack) =>
+    const questions = loadSeminarPacks().flatMap((pack) =>
         (pack.kahoot || []).map((q) => ({ ...q, pack_id: pack.id }))
     );
+    return applyAnswers(questions, 'seminar-packs.answers.json');
 }
 
 function kahootRowsFromPack(pack) {
-    return (pack.kahoot || []).map((q) => ({
+    // Live pack games score against the private answer file. The public pack
+    // keeps questions and options, and does not store the correct index.
+    const questions = applyAnswers(pack.kahoot || [], 'seminar-packs.answers.json');
+    return questions.map((q) => ({
         id: q.id,
         question: q.question,
         option_a: q.options[0],

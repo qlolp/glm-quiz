@@ -52,7 +52,7 @@
         "version": "2026.08.17.1",
         "date": "2026-08-17",
         "changes": [
-          "Sync live production (SERVER_HOST) into git: Aug 10–15 seminar bugfixes, V2 sunset to /",
+          "Sync live production into git: Aug 10–15 seminar bugfixes, V2 sunset to /",
           "Restore questions.json from the live SQLite bank (no null options; public option order matches DB)",
           "Lock GET /api/questions/user behind admin auth — it was leaking correct_answer without a token",
           "Do not return the user record on duplicate register; refuse guest tokens for email-registered usernames",
@@ -125,7 +125,7 @@
         "version": "2026.07.17.1",
         "date": "2026-07-17",
         "changes": [
-          "Dual-server setup: alternative banner on fallback VPS (SERVER_HOST), deploy-old.sh, SERVER_ROLE in /api/status"
+          "Dual-server setup: alternative banner on the fallback VPS, deploy-old.sh, SERVER_ROLE in /api/status"
         ]
       },
       {

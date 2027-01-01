@@ -127,21 +127,26 @@ console.log('\n=== Part C: admin login ===');
     try {
         const pwd = await page.$('input[type="password"], input[name="password"], #password');
         if (pwd) {
-            await pwd.fill('${ADMIN_PASSWORD}');
-            const btn = await page.$('button[type="submit"], .btn-primary, button[data-action="login"]');
-            if (btn) {
-                await btn.click();
-                await page.waitForTimeout(2000);
-                const afterLogin = await page.evaluate(() => ({
-                    hasToken: !!localStorage.getItem('adminToken'),
-                    url: location.href,
-                    visible: !!document.querySelector('.dashboard, .admin-content, .panel, [data-admin-panel]')
-                }));
-                record('Admin login with default password',
-                       afterLogin.hasToken || afterLogin.url !== `${BASE}/admin.html`,
-                       JSON.stringify(afterLogin));
+            const adminPassword = process.env.ADMIN_PASSWORD;
+            if (!adminPassword) {
+                record('Admin login skipped', false, 'set ADMIN_PASSWORD');
             } else {
-                record('Admin login button found', false, 'no submit button');
+                await pwd.fill(adminPassword);
+                const btn = await page.$('button[type="submit"], .btn-primary, button[data-action="login"]');
+                if (btn) {
+                    await btn.click();
+                    await page.waitForTimeout(2000);
+                    const afterLogin = await page.evaluate(() => ({
+                        hasToken: !!localStorage.getItem('adminToken'),
+                        url: location.href,
+                        visible: !!document.querySelector('.dashboard, .admin-content, .panel, [data-admin-panel]')
+                    }));
+                    record('Admin login',
+                           afterLogin.hasToken || afterLogin.url !== `${BASE}/admin.html`,
+                           JSON.stringify(afterLogin));
+                } else {
+                    record('Admin login button found', false, 'no submit button');
+                }
             }
         } else {
             record('Admin password input found', false, 'no #password input');

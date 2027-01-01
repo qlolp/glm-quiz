@@ -53,6 +53,12 @@ function createApp({ allowedOrigins, hstsEnabled, isProductionVPS, trustProxy })
         }
         next();
     });
+    app.use((req, res, next) => {
+        if (req.path.endsWith('.answers.json')) {
+            return res.status(404).end();
+        }
+        next();
+    });
     app.use(express.static(path.join(__dirname, '../public')));
 
     return app;

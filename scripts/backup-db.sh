@@ -2,7 +2,7 @@
 # GLM Quiz — SQLite backup (run via cron on VPS)
 set -euo pipefail
 
-PROJECT_DIR="${PROJECT_DIR:-$REMOTE_DIR}"
+: "${PROJECT_DIR:?Set PROJECT_DIR to the application directory}"
 DB_PATH="${DB_PATH:-$PROJECT_DIR/server/quiz.db}"
 BACKUP_DIR="${BACKUP_DIR:-$PROJECT_DIR/backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"

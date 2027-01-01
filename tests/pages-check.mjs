@@ -8,7 +8,8 @@ const pages = [
 ];
 for (const p of pages) {
   const page = await browser.newPage();
-  const resp = await page.goto("" + p, { waitUntil: "networkidle" });
+  const base = process.env.BASE_URL || "http://localhost:3000";
+  const resp = await page.goto(base + p, { waitUntil: "networkidle" });
   const ok = resp && resp.status() < 500;
   const title = await page.title().catch(() => "");
   console.log((ok ? "OK" : "FAIL") + " " + p + " -> " + resp.status() + " " + title);
