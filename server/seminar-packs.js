@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { applyAnswers } = require('./answer-key');
 
 const SEMINAR_PACK_CATEGORIES = ['nutrition', 'ai_care'];
 const PACKS_PATH = path.join(__dirname, '../seminar-packs.json');
@@ -22,9 +23,10 @@ function getPack(packId) {
 }
 
 function allKahootQuestions() {
-    return loadSeminarPacks().flatMap((pack) =>
+    const questions = loadSeminarPacks().flatMap((pack) =>
         (pack.kahoot || []).map((q) => ({ ...q, pack_id: pack.id }))
     );
+    return applyAnswers(questions, 'seminar-packs.answers.json');
 }
 
 function kahootRowsFromPack(pack) {

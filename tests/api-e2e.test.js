@@ -1,12 +1,16 @@
 /**
  * GLM Quiz — API end-to-end test
- * Usage: BASE_URL= ADMIN_PASSWORD=${ADMIN_PASSWORD} node tests/api-e2e.test.js
+ * Usage: BASE_URL=http://localhost:3000 ADMIN_PASSWORD=$ADMIN_PASSWORD node tests/api-e2e.test.js
  */
 
 const http = require('http');
 
 const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '${ADMIN_PASSWORD}';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+if (!ADMIN_PASSWORD) {
+    console.error('Set ADMIN_PASSWORD env var');
+    process.exit(1);
+}
 const API_BASE = `${BASE_URL}/api`;
 
 let passed = 0;

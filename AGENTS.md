@@ -8,7 +8,7 @@
 
 ## 0. Контекст в одном абзаце
 
-**GLM Quiz** — это обучающая викторина для семинара директоров стационарных соцучреждений СПб (25–27 августа 2026). 84 вопроса, 14 категорий, 3 кейса, 4 режима тестирования (обучение/быстрый/аттестация/адаптивный), Kahoot (WebSocket), сертификаты с QR, PWA. **Текущая версия:** `2026.07.07.2`. **Деплой:** VPS `SERVER_HOST:80` → Node `:3002`, nginx reverse-proxy, systemd unit `glm-quiz.service`. **БД:** SQLite `server/quiz.db`. **Стек:** Node 18+ / Express / better-sqlite3 / Vanilla JS / ws / QRious.
+**GLM Quiz** — это обучающая викторина для семинара директоров стационарных соцучреждений СПб (25–27 августа 2026). 84 вопроса, 14 категорий, 3 кейса, 4 режима тестирования (обучение/быстрый/аттестация/адаптивный), Kahoot (WebSocket), сертификаты с QR, PWA. **Текущая версия:** `2026.07.07.2`. **Деплой:** адрес и пользователь задаются `VPS_HOST`, `VPS_USER` и `REMOTE_DIR`; Node слушает `:3002` за nginx, systemd unit `glm-quiz.service`. **БД:** SQLite `server/quiz.db`. **Стек:** Node 18+ / Express / better-sqlite3 / Vanilla JS / ws / QRious.
 
 ---
 
@@ -16,7 +16,7 @@
 
 ```bash
 # 1. Подключиться к VPS
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST"
 cd $REMOTE_DIR
 
 # 2. Проверить, что сервис жив
@@ -28,13 +28,13 @@ ls -la *.md
 cat version.json | python3 -m json.tool | head
 
 # 4. Запустить тесты
-BASE_URL=http://127.0.0.1:3002 ADMIN_PASSWORD=${ADMIN_PASSWORD} node tests/api-e2e.test.cjs
+BASE_URL=http://127.0.0.1:3002 ADMIN_PASSWORD="$ADMIN_PASSWORD" node tests/api-e2e.test.cjs
 ```
 
 **Пароли и токены** — в `.env` на VPS, **НИКОГДА не выкладывать в git/issue/PR**. Содержимое `.env`:
 - `PORT=3002`
 - `NODE_ENV=production`
-- `ADMIN_PASSWORD=${ADMIN_PASSWORD}` (для `/api/auth/admin`)
+- `ADMIN_PASSWORD` задаётся только в `.env` на сервере (для `/api/auth/admin`)
 - `USER_TOKEN_SECRET=...` (HMAC для user JWT)
 - `ADMIN_TOKEN_SECRET=...` (HMAC для admin JWT)
 - `RATE_LIMIT=120`
@@ -285,12 +285,12 @@ CREATE TABLE batch_imports (
 ### Добавить новый вопрос в банк
 
 ```bash
-# 1. Локально отредактировать questions.json (там все 84 вопроса)
-# 2. Залить на VPS:
-scp -P 443 -i ~/.ssh/id_ed25519 questions.json $VPS_USER@$VPS_HOST:$REMOTE_DIR/
+# 1. Локально отредактировать questions.json и закрытый questions.answers.json
+# 2. Залить на VPS оба файла. Ключ ответов в git не хранится.
+scp -P 443 -i ~/.ssh/id_ed25519 questions.json questions.answers.json "$VPS_USER@$VPS_HOST":$REMOTE_DIR/
 
 # 3. На VPS: перезапустить сервис (БД перезальётся из JSON)
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST 'cd $REMOTE_DIR && systemctl restart glm-quiz'
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" 'cd $REMOTE_DIR && systemctl restart glm-quiz'
 
 # 4. Проверить
 curl http://127.0.0.1:3002/api/questions | python3 -c 'import json,sys; d=json.load(sys.stdin); print(len(d["questions"]))'
@@ -352,22 +352,22 @@ const test = async () => {
 ./deploy.sh
 
 # Или вручную:
-cd $REMOTE_DIR-local
+cd glm-quiz-local
 tar czf /tmp/update.tar.gz --exclude='server/node_modules' --exclude='tests/node_modules' \
-  public server/server.js questions.json roles.json version.json deploy.sh tests \
+  public server questions.json questions.answers.json seminar-packs.json seminar-packs.answers.json roles.json version.json deploy.sh tests \
   USER_GUIDE.md SPEAKER_GUIDE.md README.md SEMINAR.md AGENTS.md
-scp -P 443 -i ~/.ssh/id_ed25519 /tmp/update.tar.gz $VPS_USER@$VPS_HOST:/tmp/
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST 'cd $REMOTE_DIR && tar xzf /tmp/update.tar.gz --overwrite && systemctl restart glm-quiz && sleep 2 && curl -s http://127.0.0.1:3002/api/health'
+scp -P 443 -i ~/.ssh/id_ed25519 /tmp/update.tar.gz "$VPS_USER@$VPS_HOST":/tmp/
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" 'cd $REMOTE_DIR && tar xzf /tmp/update.tar.gz --overwrite && systemctl restart glm-quiz && sleep 2 && curl -s http://127.0.0.1:3002/api/health'
 ```
 
 ### Бэкап БД
 
 ```bash
 # Ручной:
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST 'cp $REMOTE_DIR/server/quiz.db $REMOTE_DIR/server/quiz.db.$(date +%Y%m%d-%H%M%S)'
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" 'cp $REMOTE_DIR/server/quiz.db $REMOTE_DIR/server/quiz.db.$(date +%Y%m%d-%H%M%S)'
 
 # Скачать бэкап:
-scp -P 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST:$REMOTE_DIR/server/quiz.db.20260707-* ./
+scp -P 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST":$REMOTE_DIR/server/quiz.db.20260707-* ./
 ```
 
 ---
@@ -405,7 +405,7 @@ Nginx reverse-proxy на `/etc/nginx/sites-enabled/glm-quiz` (проверить
 ```
 server {
     listen 80;
-    server_name SERVER_HOST;
+    server_name $VPS_HOST;
     location / {
         proxy_pass http://127.0.0.1:3002;
         proxy_set_header X-Real-IP $remote_addr;
@@ -428,7 +428,7 @@ server {
 3. **Репетиция Kahoot** на Wi-Fi площадки (Kahoot ~30 стаб. WS — реально ли 60+?).
 4. **Перезапустить тесты** после v2026.07.07.2:
    ```bash
-   BASE_URL=http://127.0.0.1:3002 ADMIN_PASSWORD=${ADMIN_PASSWORD} node tests/api-e2e.test.cjs
+   BASE_URL=http://127.0.0.1:3002 ADMIN_PASSWORD="$ADMIN_PASSWORD" node tests/api-e2e.test.cjs
    cd tests && BASE_URL=http://127.0.0.1:3002 node smoke-browser.mjs
    ```
    Возможно что-то из старых тестов сломалось из-за `requireUser`/`requireAdmin`.

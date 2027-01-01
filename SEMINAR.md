@@ -4,7 +4,7 @@
 
 ## Ссылки
 
- · [QR](/qr.html) · [Статус](/status.html) · [Гайд спикера](/guide/speaker)
+Адрес викторины сообщает организатор · [QR](/qr.html) · [Статус](/status.html) · [Гайд спикера](/guide/speaker)
 
 ## Готово
 
@@ -24,7 +24,7 @@
 ## Экстренно
 
 ```bash
-ssh -p 443 -i ~/.ssh/id_ed25519 $VPS_USER@$VPS_HOST systemctl restart glm-quiz
+ssh -p 443 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" systemctl restart glm-quiz
 ```
 
 Участникам: «Сбросить кэш» → Ctrl+Shift+R

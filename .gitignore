@@ -4,6 +4,10 @@
 .env.*
 !.env.example
 
+# Answer keys stay on the server and the operator workstation.
+questions.answers.json
+seminar-packs.answers.json
+
 # Databases and backups
 server/quiz.db
 server/quiz.db-*

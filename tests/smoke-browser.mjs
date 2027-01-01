@@ -1,10 +1,10 @@
 /**
  * Browser smoke test — requires: cd tests && npm install && npx playwright install chromium
- * Usage: BASE_URL= node smoke-browser.mjs
+ * Usage: BASE_URL=http://localhost:3000 node smoke-browser.mjs
  */
 import { chromium } from 'playwright';
 
-const BASE_URL = process.env.BASE_URL || '';
+const BASE_URL = process.env.BASE_URL || 'http://localhost:3000';
 let failed = 0;
 
 function assert(cond, msg) {

@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 const page = await browser.newPage();
-await page.goto("/");
+await page.goto((process.env.BASE_URL || "http://localhost:3000") + "/");
 await page.waitForSelector("#welcome-screen", { timeout: 5000 });
 const selectors = ["[data-mode=adaptive]", "button:has-text(\"Адаптивный\")", "button:has-text(\"Адаптив\")"];
 let clicked = false;

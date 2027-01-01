@@ -1,6 +1,6 @@
 /**
  * GLM Quiz — Kahoot classic/accuracy scoring test
- * Usage: BASE_URL= ADMIN_PASSWORD=... node tests/kahoot-scoring-ws.test.cjs
+ * Usage: BASE_URL=http://localhost:3000 ADMIN_PASSWORD=... node tests/kahoot-scoring-ws.test.cjs
  */
 const BASE_URL=process.env.BASE_URL||'http://localhost:3000',WS_URL=BASE_URL.replace(/^http/,'ws'),ADMIN_PASSWORD=process.env.ADMIN_PASSWORD||(console.error('Set ADMIN_PASSWORD'),process.exit(1)),TIMEOUT=12000;
 let passed=0,failed=0;
